@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI Emotional Context Coach{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'coach/css/dashboard-style.css' %}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation Header -->
+    <header class="header">
+        <nav class="nav">
+            <div class="nav__container">
+                <div class="nav__brand">
+                    <i class="fas fa-brain"></i>
+                    <h2>AI Emotional Coach</h2>
+                </div>
+                <div class="nav__menu">
+                    <a href="{% url 'coach:index' %}" class="nav__link" data-section="home">
+                        <i class="fas fa-home"></i> Home
+                    </a>
+                    <a href="{% url 'coach:dashboard' %}" class="nav__link" data-section="dashboard">
+                        <i class="fas fa-chart-line"></i> Dashboard
+                    </a>
+                    <a href="{% url 'coach:analysis' %}" class="nav__link" data-section="analysis">
+                        <i class="fas fa-edit"></i> Analyze
+                    </a>
+                    <a href="{% url 'coach:community' %}" class="nav__link" data-section="community">
+                        <i class="fas fa-users"></i> Community
+                    </a>
+                    <a href="{% url 'coach:progress' %}" class="nav__link" data-section="progress">
+                        <i class="fas fa-trophy"></i> Progress
+                    </a>
+                    {% if user.is_authenticated %}
+                        <span class="nav__user">Hello, {{ user.username }}!</span>
+                        <a href="/accounts/logout/" class="btn btn--outline btn--small">Logout</a>
+                    {% else %}
+                        <a href="/accounts/login/" class="btn btn--primary btn--small">Login</a>
+                    {% endif %}
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__content">
+                <p>&copy; 2025 AI Emotional Context Coach. Improving communication through AI-powered insights.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{% static 'coach/js/dashboard.js' %}"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

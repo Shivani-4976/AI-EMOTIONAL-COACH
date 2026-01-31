@@ -1,0 +1,266 @@
+{% extends 'coach/base.html' %}
+{% load static %}
+{% block title %}Progress | AI Emotional Coach{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+{% if user.is_authenticated %}
+<div class="progress-container">
+    <div class="progress-header">
+        <h1>Your Progress Over Time</h1>
+        <p class="subtitle">Track your communication improvement journey</p>
+    </div>
+    
+    <!-- Progress Overview Cards -->
+    <div class="progress-overview">
+        <div class="progress-card">
+            <div class="progress-icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="progress-info">
+                <h3>Overall Score</h3>
+                <div class="progress-score">{{ user_progress.overall_score|default:87 }}%</div>
+                <div class="progress-change positive">+5% this week</div>
+            </div>
+        </div>
+        
+        <div class="progress-card">
+            <div class="progress-icon">
+                <i class="fas fa-heart"></i>
+            </div>
+            <div class="progress-info">
+                <h3>Empathy Level</h3>
+                <div class="progress-score">{{ user_progress.empathy_level|default:75 }}%</div>
+                <div class="progress-change positive">+3% this week</div>
+            </div>
+        </div>
+        
+        <div class="progress-card">
+            <div class="progress-icon">
+                <i class="fas fa-eye"></i>
+            </div>
+            <div class="progress-info">
+                <h3>Clarity Score</h3>
+                <div class="progress-score">{{ user_progress.clarity_score|default:92 }}%</div>
+                <div class="progress-change positive">+2% this week</div>
+            </div>
+        </div>
+        
+        <div class="progress-card">
+            <div class="progress-icon">
+                <i class="fas fa-fist-raised"></i>
+            </div>
+            <div class="progress-info">
+                <h3>Assertiveness</h3>
+                <div class="progress-score">{{ user_progress.assertiveness_score|default:68 }}%</div>
+                <div class="progress-change neutral">No change</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Charts Section -->
+    <div class="charts-section">
+        <div class="chart-container main-chart">
+            <h3><i class="fas fa-chart-line"></i> Progress Over Time</h3>
+            <div class="chart-wrapper">
+                <canvas id="progressChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="chart-container side-chart">
+            <h3><i class="fas fa-bullseye"></i> Communication Goals</h3>
+            <div class="chart-wrapper">
+                <canvas id="goalsChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Statistics Grid -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-comments"></i>
+            </div>
+            <div class="stat-content">
+                <h4>Total Analyses</h4>
+                <p class="stat-number">{{ total_analyses|default:42 }}</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-fire"></i>
+            </div>
+            <div class="stat-content">
+                <h4>Current Streak</h4>
+                <p class="stat-number">{{ user_progress.streak_days|default:7 }} days</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-medal"></i>
+            </div>
+            <div class="stat-content">
+                <h4>Best Streak</h4>
+                <p class="stat-number">{{ user_progress.longest_streak|default:15 }} days</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-star"></i>
+            </div>
+            <div class="stat-content">
+                <h4>Avg Confidence</h4>
+                <p class="stat-number">{{ avg_confidence|default:84.5 }}%</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Achievements -->
+    <div class="achievements-section">
+        <h3><i class="fas fa-medal"></i> Recent Achievements</h3>
+        <div class="achievement-list">
+            <div class="achievement-item earned">
+                <div class="achievement-icon">
+                    <i class="fas fa-fire"></i>
+                </div>
+                <div class="achievement-content">
+                    <h4>7-day streak!</h4>
+                    <p>Used the platform consistently for a week</p>
+                    <span class="achievement-date">Earned 2 days ago</span>
+                </div>
+            </div>
+            
+            <div class="achievement-item earned">
+                <div class="achievement-icon">
+                    <i class="fas fa-star"></i>
+                </div>
+                <div class="achievement-content">
+                    <h4>Completed 25 analyses</h4>
+                    <p>Analysis milestone reached</p>
+                    <span class="achievement-date">Earned 1 week ago</span>
+                </div>
+            </div>
+            
+            <div class="achievement-item earned">
+                <div class="achievement-icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <div class="achievement-content">
+                    <h4>Empathy Expert</h4>
+                    <p>Consistently high empathy scores</p>
+                    <span class="achievement-date">Earned 2 weeks ago</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="auth-prompt">
+    <div class="auth-card">
+        <i class="fas fa-lock"></i>
+        <h3>Sign In to Track Progress</h3>
+        <p>Create an account to save your analyses and track your communication improvement over time.</p>
+        <a href="/accounts/login/" class="btn btn--primary">Sign In / Register</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Progress over time chart
+    const progressCtx = document.getElementById('progressChart');
+    if (progressCtx) {
+        new Chart(progressCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Overall Score',
+                    data: [65, 70, 75, 80, 85, 87],
+                    borderColor: '#2563eb',
+                    backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }, {
+                    label: 'Empathy Level',
+                    data: [60, 65, 68, 72, 74, 75],
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: {
+                            color: '#f3f4f6'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            color: '#f3f4f6'
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    // Goals distribution chart
+    const goalsCtx = document.getElementById('goalsChart');
+    if (goalsCtx) {
+        new Chart(goalsCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Negotiate', 'Comfort', 'Instruct', 'Motivate', 'Request'],
+                datasets: [{
+                    data: [25, 20, 15, 25, 15],
+                    backgroundColor: [
+                        '#2563eb',
+                        '#10b981',
+                        '#f59e0b',
+                        '#ef4444',
+                        '#8b5cf6'
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 15,
+                            font: {
+                                size: 12
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

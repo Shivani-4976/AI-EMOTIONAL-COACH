@@ -1,0 +1,197 @@
+{% extends 'coach/base.html' %}
+{% load static %}
+{% block title %}Dashboard | AI Emotional Coach{% endblock %}
+
+{% block content %}
+{% if user.is_authenticated %}
+<div class="dashboard">
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero__content">
+            <h1 class="hero__title">Master Your Communication with AI</h1>
+            <p class="hero__subtitle">
+                Get real-time feedback on emotional tone, clarity, and effectiveness. 
+                Improve your professional and personal communications with AI-powered insights.
+            </p>
+            <div class="hero__actions">
+                <a href="{% url 'coach:analysis' %}" class="btn btn--primary btn--large">
+                    <i class="fas fa-play"></i> Try Analysis
+                </a>
+                <a href="{% url 'coach:community' %}" class="btn btn--outline btn--large">
+                    <i class="fas fa-users"></i> Join Community
+                </a>
+            </div>
+        </div>
+        
+        <div class="hero__demo">
+            <div class="demo-card">
+                <h3><i class="fas fa-magic"></i> See It In Action</h3>
+                <div class="demo-input">
+                    <textarea readonly>I need you to finish this project by tomorrow. It's really important.</textarea>
+                </div>
+                <div class="demo-analysis">
+                    <div class="analysis-item">
+                        <span class="label">Tone:</span>
+                        <span class="value assertive">Assertive (85%)</span>
+                    </div>
+                    <div class="analysis-item">
+                        <span class="label">Empathy:</span>
+                        <span class="value low">Low (25%)</span>
+                    </div>
+                    <div class="analysis-item">
+                        <span class="label">Suggestion:</span>
+                        <span class="value">Add "I understand this is tight timing, but..."</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Progress Overview -->
+    <section class="progress-overview">
+        <div class="progress-card">
+            <div class="progress-icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="progress-info">
+                <h3>Overall Score</h3>
+                <div class="progress-score">{{ user_progress.overall_score|default:87 }}%</div>
+                <div class="progress-change positive">+5% this week</div>
+            </div>
+        </div>
+        
+        <div class="progress-card">
+            <div class="progress-icon">
+                <i class="fas fa-heart"></i>
+            </div>
+            <div class="progress-info">
+                <h3>Empathy Level</h3>
+                <div class="progress-score">{{ user_progress.empathy_level|default:75 }}%</div>
+                <div class="progress-change positive">+3% this week</div>
+            </div>
+        </div>
+        
+        <div class="progress-card">
+            <div class="progress-icon">
+                <i class="fas fa-eye"></i>
+            </div>
+            <div class="progress-info">
+                <h3>Clarity Score</h3>
+                <div class="progress-score">{{ user_progress.clarity_score|default:92 }}%</div>
+                <div class="progress-change positive">+2% this week</div>
+            </div>
+        </div>
+        
+        <div class="progress-card">
+            <div class="progress-icon">
+                <i class="fas fa-fist-raised"></i>
+            </div>
+            <div class="progress-info">
+                <h3>Assertiveness</h3>
+                <div class="progress-score">{{ user_progress.assertiveness_score|default:68 }}%</div>
+                <div class="progress-change neutral">No change</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recent Analyses -->
+    <section class="recent-analyses">
+        <h2><i class="fas fa-history"></i> Recent Analyses</h2>
+        <div class="analysis-list">
+            {% for analysis in recent_analyses %}
+            <div class="analysis-item-card">
+                <div class="analysis-header">
+                    <h3>{{ analysis.communication_goal.get_name_display }}</h3>
+                    <span class="analysis-date">{{ analysis.created_at|date:"M d, Y" }}</span>
+                </div>
+                <p class="analysis-text">{{ analysis.original_text|truncatewords:20 }}</p>
+                <div class="analysis-stats">
+                    <span class="confidence">Confidence: {{ analysis.confidence_score|floatformat:1 }}%</span>
+                    <a href="#" class="view-details">View Details</a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="no-data">
+                <i class="fas fa-inbox"></i>
+                <h3>No analyses yet</h3>
+                <p><a href="{% url 'coach:analysis' %}">Start analyzing</a> your communications!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Quick Actions -->
+    <section class="quick-actions">
+        <h2><i class="fas fa-bolt"></i> Quick Actions</h2>
+        <div class="action-cards">
+            <a href="{% url 'coach:analysis' %}" class="action-card">
+                <div class="action-icon">
+                    <i class="fas fa-plus-circle"></i>
+                </div>
+                <div class="action-content">
+                    <h3>New Analysis</h3>
+                    <p>Analyze your communication</p>
+                </div>
+            </a>
+            
+            <a href="{% url 'coach:progress' %}" class="action-card">
+                <div class="action-icon">
+                    <i class="fas fa-chart-bar"></i>
+                </div>
+                <div class="action-content">
+                    <h3>View Progress</h3>
+                    <p>Track your improvement</p>
+                </div>
+            </a>
+            
+            <a href="{% url 'coach:community' %}" class="action-card">
+                <div class="action-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="action-content">
+                    <h3>Join Community</h3>
+                    <p>Learn from others</p>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <!-- Achievements -->
+    <section class="achievements">
+        <h2><i class="fas fa-medal"></i> Recent Achievements</h2>
+        <div class="achievement-list">
+            <div class="achievement-item">
+                <i class="fas fa-fire"></i>
+                <div class="achievement-content">
+                    <h4>7-day streak!</h4>
+                    <p>Used the platform consistently</p>
+                </div>
+            </div>
+            <div class="achievement-item">
+                <i class="fas fa-star"></i>
+                <div class="achievement-content">
+                    <h4>Completed 25 analyses</h4>
+                    <p>Analysis milestone reached</p>
+                </div>
+            </div>
+            <div class="achievement-item">
+                <i class="fas fa-heart"></i>
+                <div class="achievement-content">
+                    <h4>Empathy Expert</h4>
+                    <p>High empathy scores consistently</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% else %}
+<div class="auth-prompt">
+    <div class="auth-card">
+        <i class="fas fa-lock"></i>
+        <h3>Sign In to Access Dashboard</h3>
+        <p>Create an account to track your communication progress and access personalized insights.</p>
+        <a href="/accounts/login/" class="btn btn--primary">Sign In</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

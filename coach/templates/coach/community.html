@@ -1,0 +1,91 @@
+{% extends 'coach/base.html' %}
+{% load static %}
+{% block title %}Community | AI Emotional Coach{% endblock %}
+
+{% block content %}
+<div class="community-container">
+    <div class="community-header-section">
+        <h1>Community</h1>
+        <p class="subtitle">Share experiences and learn from others in our supportive community</p>
+    </div>
+    
+    <div class="community-controls">
+        <div class="category-filters">
+            <button class="filter-btn active" data-category="all">All Categories</button>
+            <button class="filter-btn" data-category="business">Business</button>
+            <button class="filter-btn" data-category="personal">Personal</button>
+            <button class="filter-btn" data-category="conflict">Conflict Resolution</button>
+            <button class="filter-btn" data-category="academic">Academic</button>
+        </div>
+        <button class="btn btn--primary" id="newPostBtn">
+            <i class="fas fa-plus"></i> Share Communication
+        </button>
+    </div>
+    
+    <div class="posts-container">
+        {% for post in posts %}
+        <div class="post-card">
+            <div class="post-header">
+                <span class="post-category {{ post.category }}">{{ post.get_category_display }}</span>
+                <div class="post-meta">
+                    <span class="post-votes">
+                        <i class="fas fa-arrow-up"></i> {{ post.upvotes }}
+                    </span>
+                    <span class="post-date">{{ post.created_at|timesince }} ago</span>
+                </div>
+            </div>
+            <h3 class="post-title">{{ post.title }}</h3>
+            <p class="post-excerpt">{{ post.content|truncatewords:30 }}</p>
+            <div class="post-footer">
+                <div class="post-stats">
+                    <span><i class="fas fa-eye"></i> {{ post.views }} views</span>
+                    <span><i class="fas fa-comment"></i> {{ post.postsuggestion_set.count }} suggestions</span>
+                </div>
+                <div class="post-actions">
+                    <button class="post-action-btn">
+                        <i class="fas fa-thumbs-up"></i>
+                    </button>
+                    <button class="post-action-btn">
+                        <i class="fas fa-comment"></i>
+                    </button>
+                    <button class="post-action-btn">
+                        <i class="fas fa-share"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="no-posts">
+            <i class="fas fa-comments"></i>
+            <h3>No posts yet</h3>
+            <p>Be the first to share a communication challenge or success story!</p>
+            <button class="btn btn--primary">Share Your Story</button>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Category filtering
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Filter posts (implement API call here)
+            const category = this.dataset.category;
+            console.log('Filter by category:', category);
+        });
+    });
+    
+    // New post button
+    document.getElementById('newPostBtn').addEventListener('click', function() {
+        alert('New post feature coming soon!');
+    });
+});
+</script>
+{% endblock %}

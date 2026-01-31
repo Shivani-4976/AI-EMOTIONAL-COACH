@@ -1,0 +1,257 @@
+{% extends 'coach/base.html' %}
+{% load static %}
+{% block title %}Text Analysis | AI Emotional Coach{% endblock %}
+
+{% block content %}
+<div class="analysis-container">
+    <div class="analysis-header">
+        <h1>AI Text Analysis</h1>
+        <p class="subtitle">Get instant feedback on your communication style and emotional tone</p>
+    </div>
+    
+    <div class="analysis-workspace">
+        <div class="analysis-input">
+            <form id="analysis-form">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="goal">Communication Goal:</label>
+                    <select id="goal" name="goal" class="form-control" required>
+                        <option value="">Select your goal...</option>
+                        <option value="negotiate">Negotiate</option>
+                        <option value="comfort">Comfort & Support</option>
+                        <option value="instruct">Give Instructions</option>
+                        <option value="motivate">Motivate</option>
+                        <option value="apologize">Apologize</option>
+                        <option value="request">Make Request</option>
+                        <option value="feedback">Provide Feedback</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="text">Your Message:</label>
+                    <textarea 
+                        id="text" 
+                        name="text" 
+                        class="form-control text-input" 
+                        placeholder="Enter your email, message, or communication here..."
+                        rows="8"
+                        required
+                    ></textarea>
+                    <div class="input-stats">
+                        <span id="wordCount">0 words</span>
+                        <span id="charCount">0 characters</span>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn--primary">
+                        <i class="fas fa-brain"></i> Analyze Text
+                    </button>
+                    <button type="button" id="clearBtn" class="btn btn--outline">
+                        <i class="fas fa-trash"></i> Clear
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="analysis-results">
+            <div id="loadingIndicator" class="loading" style="display: none;">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Analyzing your communication...</p>
+            </div>
+            
+            <div id="analysisResults" class="results-container" style="display: none;">
+                <div class="result-card">
+                    <h3><i class="fas fa-heart"></i> Emotional Tone</h3>
+                    <div id="emotionScores" class="score-grid"></div>
+                </div>
+                
+                <div class="result-card">
+                    <h3><i class="fas fa-comments"></i> Communication Style</h3>
+                    <div id="toneAnalysis" class="score-grid"></div>
+                </div>
+                
+                <div class="result-card">
+                    <h3><i class="fas fa-lightbulb"></i> Suggestions</h3>
+                    <div id="suggestions" class="suggestions-list"></div>
+                </div>
+                
+                <div class="result-card">
+                    <h3><i class="fas fa-magic"></i> Improved Version</h3>
+                    <div id="improvedVersion" class="improved-text"></div>
+                    <button id="copyImproved" class="btn btn--small btn--outline">
+                        <i class="fas fa-copy"></i> Copy
+                    </button>
+                </div>
+                
+                <div class="result-card">
+                    <h3><i class="fas fa-chart-bar"></i> Analysis Confidence</h3>
+                    <div id="confidenceScore" class="confidence-display"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('analysis-form');
+    const textInput = document.getElementById('text');
+    const wordCountEl = document.getElementById('wordCount');
+    const charCountEl = document.getElementById('charCount');
+    const clearBtn = document.getElementById('clearBtn');
+    const loadingIndicator = document.getElementById('loadingIndicator');
+    const resultsContainer = document.getElementById('analysisResults');
+    
+    // Update text statistics
+    function updateStats() {
+        const text = textInput.value;
+        const words = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
+        const chars = text.length;
+        
+        wordCountEl.textContent = `${words} word${words !== 1 ? 's' : ''}`;
+        charCountEl.textContent = `${chars} character${chars !== 1 ? 's' : ''}`;
+    }
+    
+    textInput.addEventListener('input', updateStats);
+    
+    // Clear form
+    clearBtn.addEventListener('click', function() {
+        textInput.value = '';
+        document.getElementById('goal').value = '';
+        resultsContainer.style.display = 'none';
+        loadingIndicator.style.display = 'none';
+        updateStats();
+    });
+    
+    // Handle form submission
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const goal = document.getElementById('goal').value;
+        const text = textInput.value.trim();
+        
+        if (!text) {
+            alert('Please enter some text to analyze.');
+            return;
+        }
+        
+        // Show loading
+        loadingIndicator.style.display = 'block';
+        resultsContainer.style.display = 'none';
+        
+        try {
+            const response = await fetch('{% url "coach:analyze_text" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: JSON.stringify({ goal, text })
+            });
+            
+            if (!response.ok) {
+                throw new Error('Analysis failed');
+            }
+            
+            const data = await response.json();
+            displayResults(data);
+            
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Error analyzing text. Please try again.');
+        } finally {
+            loadingIndicator.style.display = 'none';
+        }
+    });
+    
+    function displayResults(data) {
+        // Display emotion scores
+        const emotionContainer = document.getElementById('emotionScores');
+        emotionContainer.innerHTML = '';
+        
+        Object.entries(data.emotion_scores || {}).forEach(([emotion, score]) => {
+            const scoreItem = document.createElement('div');
+            scoreItem.className = 'score-item';
+            scoreItem.innerHTML = `
+                <span class="score-label">${capitalize(emotion)}</span>
+                <span class="score-value ${getScoreClass(score)}">${score.toFixed(1)}%</span>
+            `;
+            emotionContainer.appendChild(scoreItem);
+        });
+        
+        // Display tone analysis
+        const toneContainer = document.getElementById('toneAnalysis');
+        toneContainer.innerHTML = '';
+        
+        Object.entries(data.tone_analysis || {}).forEach(([tone, score]) => {
+            const scoreItem = document.createElement('div');
+            scoreItem.className = 'score-item';
+            scoreItem.innerHTML = `
+                <span class="score-label">${capitalize(tone)}</span>
+                <span class="score-value ${getScoreClass(score)}">${score.toFixed(1)}%</span>
+            `;
+            toneContainer.appendChild(scoreItem);
+        });
+        
+        // Display suggestions
+        const suggestionsContainer = document.getElementById('suggestions');
+        suggestionsContainer.innerHTML = '';
+        
+        (data.suggestions || []).forEach((suggestion, index) => {
+            const suggestionItem = document.createElement('div');
+            suggestionItem.className = 'suggestion-item';
+            suggestionItem.innerHTML = `
+                <div class="suggestion-number">${index + 1}.</div>
+                <div class="suggestion-text">${suggestion}</div>
+            `;
+            suggestionsContainer.appendChild(suggestionItem);
+        });
+        
+        // Display improved version
+        document.getElementById('improvedVersion').textContent = data.improved_version || '';
+        
+        // Display confidence score
+        const confidenceContainer = document.getElementById('confidenceScore');
+        confidenceContainer.innerHTML = `
+            <div class="confidence-score">${data.confidence_score || 0}%</div>
+            <div class="confidence-label">Analysis Confidence</div>
+        `;
+        
+        // Show results
+        resultsContainer.style.display = 'block';
+    }
+    
+    function capitalize(str) {
+        return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+    
+    function getScoreClass(score) {
+        if (score >= 70) return 'score-high';
+        if (score >= 40) return 'score-medium';
+        return 'score-low';
+    }
+    
+    // Copy improved text
+    document.getElementById('copyImproved').addEventListener('click', function() {
+        const improvedText = document.getElementById('improvedVersion').textContent;
+        
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(improvedText).then(() => {
+                alert('Improved text copied to clipboard!');
+            });
+        } else {
+            const textArea = document.createElement('textarea');
+            textArea.value = improvedText;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            alert('Improved text copied to clipboard!');
+        }
+    });
+});
+</script>
+{% endblock %}

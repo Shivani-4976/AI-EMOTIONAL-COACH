@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verification Code - AI Emotional Coach</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f9fafb;
+        }
+        .email-container {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border-top: 4px solid #2563eb;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2563eb;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .logo i {
+            font-size: 28px;
+        }
+        .purpose-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #e0f2fe;
+            color: #0369a1;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 20px;
+        }
+        .otp-code {
+            background: linear-gradient(135deg, #2563eb, #10b981);
+            color: white;
+            font-size: 40px;
+            font-weight: bold;
+            text-align: center;
+            padding: 25px;
+            border-radius: 12px;
+            letter-spacing: 12px;
+            margin: 30px 0;
+            font-family: 'Courier New', monospace;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+        }
+        .warning {
+            background: linear-gradient(135deg, #fef3cd, #fde68a);
+            border: 1px solid #f59e0b;
+            color: #92400e;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 30px;
+        }
+        .warning i {
+            color: #f59e0b;
+            margin-right: 8px;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+            color: #6b7280;
+            font-size: 14px;
+        }
+        .greeting {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+        .content-text {
+            color: #4b5563;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+        .expire-notice {
+            text-align: center;
+            color: #dc2626;
+            font-weight: 600;
+            margin: 20px 0;
+            padding: 15px;
+            background: #fee2e2;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <div class="header">
+            <div class="logo">
+                🧠 AI Emotional Coach
+            </div>
+            {% if purpose == 'registration' %}
+                <div class="purpose-badge">Registration Verification</div>
+                <h1>Verify Your Email</h1>
+            {% elif purpose == 'login' %}
+                <div class="purpose-badge">Login Verification</div>
+                <h1>Login Verification Code</h1>
+            {% elif purpose == 'password_reset' %}
+                <div class="purpose-badge">Password Reset</div>
+                <h1>Reset Your Password</h1>
+            {% else %}
+                <h1>Verification Code</h1>
+            {% endif %}
+        </div>
+        
+        <div class="greeting">Hi {{ user.first_name|default:user.username }},</div>
+        
+        {% if purpose == 'registration' %}
+            <p class="content-text">Thank you for signing up for AI Emotional Coach! To complete your registration and start improving your communication skills, please use the verification code below:</p>
+        {% elif purpose == 'login' %}
+            <p class="content-text">Someone is trying to log in to your AI Emotional Coach account. If this is you, use the verification code below to complete your login:</p>
+        {% elif purpose == 'password_reset' %}
+            <p class="content-text">You requested a password reset for your AI Emotional Coach account. Use the code below to reset your password:</p>
+        {% else %}
+            <p class="content-text">Here's your verification code for AI Emotional Coach:</p>
+        {% endif %}
+        
+        <div class="otp-code">{{ otp_code }}</div>
+        
+        <div class="expire-notice">
+            ⏱️ This code will expire in <strong>{{ expires_in }} minutes</strong>
+        </div>
+        
+        <div class="warning">
+            <i class="fas fa-shield-alt"></i>
+            <strong>Important Security Notice:</strong><br>
+            • Never share this code with anyone<br>
+            • AI Emotional Coach will never ask for this code via phone or email<br>
+            • If you didn't request this code, please ignore this email and consider changing your password
+        </div>
+        
+        {% if purpose == 'login' %}
+            <p class="content-text">If this wasn't you, please secure your account immediately by changing your password.</p>
+        {% endif %}
+        
+        <div class="footer">
+            <p><strong>Best regards,</strong><br>The AI Emotional Coach Team</p>
+            <p style="margin-top: 15px;">This is an automated email. Please do not reply to this message.</p>
+            <p style="margin-top: 10px; font-size: 12px;">© 2025 AI Emotional Coach. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

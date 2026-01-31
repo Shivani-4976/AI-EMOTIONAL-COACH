@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify OTP | AI Emotional Coach</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'coach/css/dashboard-style.css' %}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo">
+                    <i class="fas fa-brain"></i>
+                    <h1>AI Emotional Coach</h1>
+                </div>
+                <h2>
+                    {% if purpose == 'login' %}
+                        Verify Login Code
+                    {% else %}
+                        Verify Your Account
+                    {% endif %}
+                </h2>
+                <p>
+                    We've sent a 6-digit verification code to your 
+                    {% if verification_method == 'email' %}
+                        <strong>email</strong>: <span class="contact-info">{{ contact_info }}</span>
+                    {% else %}
+                        <strong>phone</strong>: <span class="contact-info">{{ contact_info }}</span>
+                    {% endif %}
+                </p>
+            </div>
+            
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert--{{ message.tags }}">
+                        <p><i class="fas fa-info-circle"></i> {{ message }}</p>
+                    </div>
+                {% endfor %}
+            {% endif %}
+            
+            <form method="post" class="auth-form" id="otpForm">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="{{ form.otp_code.id_for_label }}">
+                        <i class="fas fa-key"></i> Enter Verification Code
+                    </label>
+                    <div class="otp-input-container">
+                        {{ form.otp_code }}
+                    </div>
+                    {% if form.otp_code.help_text %}
+                        <small class="form-help">{{ form.otp_code.help_text }}</small>
+                    {% endif %}
+                    <div id="otpError" class="error-message" style="display: none;"></div>
+                </div>
+                
+                <button type="submit" class="btn btn--primary btn--full" id="verifyBtn">
+                    <i class="fas fa-check"></i> 
+                    {% if purpose == 'login' %}
+                        Verify & Login
+                    {% else %}
+                        Verify Account
+                    {% endif %}
+                </button>
+            </form>
+            
+            <div class="otp-actions">
+                <p>Didn't receive the code?</p>
+                <button type="button" class="btn btn--outline" id="resendBtn">
+                    <i class="fas fa-redo"></i> Resend Code
+                </button>
+                <div id="countdown" class="countdown-timer"></div>
+            </div>
+            
+            <div class="auth-footer">
+                {% if purpose == 'login' %}
+                    <p><a href="{% url 'login_otp' %}">← Back to Login</a></p>
+                {% else %}
+                    <p><a href="{% url 'register' %}">← Back to Registration</a></p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'coach/js/dashboard.js' %}"></script>
+    <script>
+        let countdownInterval;
+        let canResend = false;
+
+        function startCountdown(seconds = 60) {
+            const countdownEl = document.getElementById('countdown');
+            const resendBtn = document.getElementById('resendBtn');
+            
+            resendBtn.disabled = true;
+            canResend = false;
+            
+            countdownInterval = setInterval(() => {
+                const minutes = Math.floor(seconds / 60);
+                const remainingSeconds = seconds % 60;
+                countdownEl.textContent = `Resend available in ${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+                
+                if (seconds <= 0) {
+                    clearInterval(countdownInterval);
+                    countdownEl.textContent = '';
+                    resendBtn.disabled = false;
+                    canResend = true;
+                }
+                seconds--;
+            }, 1000);
+        }
+
+        // Start countdown on page load
+        startCountdown(60);
+
+        // Resend OTP
+        document.getElementById('resendBtn').addEventListener('click', async function() {
+            if (!canResend) return;
+            
+            const btn = this;
+            const originalHTML = btn.innerHTML;
+            
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+            btn.disabled = true;
+            
+            try {
+                const response = await fetch('{% url "resend_otp" %}', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                        'Content-Type': 'application/json',
+                    },
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification(data.message, 'success');
+                    startCountdown(60);
+                } else {
+                    showNotification(data.message, 'error');
+                    btn.disabled = false;
+                    btn.innerHTML = originalHTML;
+                }
+            } catch (error) {
+                showNotification('Failed to resend OTP. Please try again.', 'error');
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+            }
+        });
+
+        // OTP input formatting
+        const otpInput = document.querySelector('.otp-input');
+        if (otpInput) {
+            otpInput.addEventListener('input', function(e) {
+                // Only allow numbers
+                this.value = this.value.replace(/[^0-9]/g, '');
+                
+                // Auto-submit when 6 digits entered
+                if (this.value.length === 6) {
+                    document.getElementById('otpForm').submit();
+                }
+            });
+
+            otpInput.addEventListener('paste', function(e) {
+                e.preventDefault();
+                const pastedData = (e.clipboardData || window.clipboardData).getData('text');
+                const numbers = pastedData.replace(/[^0-9]/g, '').substring(0, 6);
+                this.value = numbers;
+                
+                if (numbers.length === 6) {
+                    document.getElementById('otpForm').submit();
+                }
+            });
+        }
+
+        // Form submission
+        document.getElementById('otpForm').addEventListener('submit', function() {
+            const submitBtn = document.getElementById('verifyBtn');
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
+            submitBtn.disabled = true;
+        });
+
+        function showNotification(message, type) {
+            // Remove existing notifications
+            const existing = document.querySelectorAll('.notification');
+            existing.forEach(n => n.remove());
+            
+            const notification = document.createElement('div');
+            notification.className = `notification notification--${type}`;
+            notification.innerHTML = `
+                <div class="notification__content">
+                    <span class="notification__message">${message}</span>
+                    <button class="notification__close">&times;</button>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => notification.classList.add('notification--show'), 100);
+            setTimeout(() => notification.remove(), 5000);
+            
+            notification.querySelector('.notification__close').addEventListener('click', () => {
+                notification.remove();
+            });
+        }
+    </script>
+</body>
+</html>

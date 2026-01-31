@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login with OTP | AI Emotional Coach</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'coach/css/dashboard-style.css' %}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo">
+                    <i class="fas fa-brain"></i>
+                    <h1>AI Emotional Coach</h1>
+                </div>
+                <h2>Login with OTP</h2>
+                <p>Enter your email or phone number to receive a login code</p>
+            </div>
+            
+            {% if form.errors %}
+                <div class="alert alert--error">
+                    {% for field, errors in form.errors.items %}
+                        {% for error in errors %}
+                            <p><i class="fas fa-exclamation-circle"></i> {{ error }}</p>
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+            
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert--{{ message.tags }}">
+                        <p><i class="fas fa-info-circle"></i> {{ message }}</p>
+                    </div>
+                {% endfor %}
+            {% endif %}
+            
+            <form method="post" class="auth-form" id="otpLoginForm">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="{{ form.contact_info.id_for_label }}">
+                        <i class="fas fa-at"></i> Email or Phone Number
+                    </label>
+                    {{ form.contact_info }}
+                    <small class="form-help">Enter the email or phone number associated with your account</small>
+                </div>
+                
+                <button type="submit" class="btn btn--primary btn--full" id="sendOtpBtn">
+                    <i class="fas fa-paper-plane"></i> Send Login Code
+                </button>
+            </form>
+            
+            <div class="auth-footer">
+                <p><a href="{% url 'login' %}">← Back to Regular Login</a></p>
+                <p>Don't have an account? <a href="{% url 'register' %}">Sign up here</a></p>
+                <p><a href="{% url 'coach:index' %}">← Back to Home</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('otpLoginForm').addEventListener('submit', function() {
+            const sendOtpBtn = document.getElementById('sendOtpBtn');
+            sendOtpBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending Code...';
+            sendOtpBtn.disabled = true;
+        });
+    </script>
+</body>
+</html>

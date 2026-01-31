@@ -1,0 +1,81 @@
+{% extends 'coach/base.html' %}
+{% load static %}
+{% block title %}Welcome | AI Emotional Coach{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero__content">
+            <h1 class="hero__title">Master Your Communication with AI</h1>
+            <p class="hero__subtitle">
+                Get real-time feedback on emotional tone, clarity, and effectiveness. 
+                Improve your professional and personal communications with AI-powered insights.
+            </p>
+            <div class="hero__actions">
+                <a href="{% url 'coach:analysis' %}" class="btn btn--primary btn--large">
+                    <i class="fas fa-play"></i> Try Analysis
+                </a>
+                <a href="{% url 'coach:community' %}" class="btn btn--outline btn--large">
+                    <i class="fas fa-users"></i> Join Community
+                </a>
+            </div>
+        </div>
+        
+        <div class="hero__demo">
+            <div class="demo-card">
+                <h3><i class="fas fa-magic"></i> See It In Action</h3>
+                <div class="demo-input">
+                    <textarea readonly>I need you to finish this project by tomorrow. It's really important.</textarea>
+                </div>
+                <div class="demo-analysis">
+                    <div class="analysis-item">
+                        <span class="label">Tone:</span>
+                        <span class="value assertive">Assertive (85%)</span>
+                    </div>
+                    <div class="analysis-item">
+                        <span class="label">Empathy:</span>
+                        <span class="value low">Low (25%)</span>
+                    </div>
+                    <div class="analysis-item">
+                        <span class="label">Suggestion:</span>
+                        <span class="value">Add "I understand this is tight timing, but..."</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <div class="container">
+            <h2>Features</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3>AI-Powered Analysis</h3>
+                    <p>Advanced NLP algorithms analyze your communication style and emotional tone.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Progress Tracking</h3>
+                    <p>Monitor your improvement over time with detailed analytics and insights.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>Community Learning</h3>
+                    <p>Share experiences and learn from others in our supportive community.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
